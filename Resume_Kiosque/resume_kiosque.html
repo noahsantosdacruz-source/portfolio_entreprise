@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Noah Santos da Cruz">
+<meta name="description" content="Synthèse du projet kiosque publicitaire Xibo sur Raspberry Pi — stage technique ESN chez Oken Consulting.">
+<title>Résumé — Projet Kiosque Publicitaire | Oken Consulting</title>
+<style>
+  :root{
+    --navy:#0d2137;
+    --navy-2:#153350;
+    --ink:#1c2a38;
+    --muted:#5b6b7c;
+    --line:#dde5ee;
+    --bg:#f4f7fa;
+    --card:#ffffff;
+    --accent:#0e8a94;
+    --accent-soft:#e3f4f5;
+    --amber:#b26a00;
+    --amber-soft:#fdf3e2;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    print-color-adjust:exact;
+    -webkit-print-color-adjust:exact;
+  }
+  .page{max-width:900px;margin:0 auto;padding:28px 20px 48px}
+
+  /* ---------- En-tête ---------- */
+  header.hero{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 70%,#1b4a63 100%);
+    color:#fff;
+    border-radius:14px;
+    padding:30px 32px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::after{
+    content:"";
+    position:absolute;right:-70px;top:-70px;
+    width:220px;height:220px;border-radius:50%;
+    background:rgba(14,138,148,.25);
+  }
+  .eyebrow{
+    display:inline-block;
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:999px;padding:5px 12px;margin-bottom:14px;
+    font-weight:600;
+  }
+  header.hero h1{margin:0 0 8px;font-size:30px;line-height:1.2;letter-spacing:-.01em}
+  header.hero p.lead{margin:0;color:#cfe0ee;font-size:15px;max-width:640px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chip{
+    font-size:12px;font-weight:600;color:#e9f5f7;
+    background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:8px;padding:5px 10px;
+  }
+
+  /* ---------- Sections ---------- */
+  section{margin-top:30px}
+  h2{
+    font-size:19px;margin:0 0 4px;color:var(--navy);
+    display:flex;align-items:center;gap:10px;
+  }
+  h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;border-radius:7px;
+    background:var(--accent);color:#fff;font-size:13px;font-weight:700;
+    flex:0 0 auto;
+  }
+  .section-sub{color:var(--muted);font-size:13.5px;margin:0 0 14px 36px}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:18px 20px;
+    break-inside:avoid;
+  }
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}  @media (max-width:720px){
+    .grid-2,.grid-3{grid-template-columns:1fr}
+  }
+
+  .card h3{margin:0 0 8px;font-size:15px;color:var(--navy)}
+  .card p{margin:0;font-size:14px;color:#33455a}
+  .card ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:#33455a}
+  .card li{margin:4px 0}
+
+  /* ---------- Architecture ---------- */
+  .flow{
+    display:flex;align-items:stretch;gap:0;flex-wrap:wrap;
+    margin-top:4px;
+  }
+  .flow-node{
+    flex:1 1 150px;min-width:150px;
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:14px 14px;text-align:center;
+    break-inside:avoid;
+  }
+  .flow-node .ico{line-height:0}
+  .flow-node .ico svg{width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .flow-node strong{display:block;margin:6px 0 3px;color:var(--navy);font-size:14px}
+  .flow-node span{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}
+  .flow-arrow{
+    align-self:center;color:var(--accent);font-weight:700;font-size:20px;
+    padding:0 8px;
+  }
+  @media (max-width:720px){
+    .flow-arrow{transform:rotate(90deg);padding:6px 0;width:100%;text-align:center}
+    .flow-node{flex:1 1 100%}
+  }
+
+  /* ---------- Timeline ---------- */
+  .timeline{position:relative;margin-top:6px;padding-left:26px}
+  .timeline::before{
+    content:"";position:absolute;left:8px;top:6px;bottom:6px;
+    width:2px;background:var(--line);
+  }
+  .step{position:relative;padding:0 0 16px}
+  .step:last-child{padding-bottom:0}
+  .step::before{
+    content:"";position:absolute;left:-24px;top:5px;
+    width:10px;height:10px;border-radius:50%;
+    background:#fff;border:2px solid var(--accent);
+  }
+  .step h4{margin:0 0 3px;font-size:14.5px;color:var(--navy)}
+  .step p{margin:0;font-size:13.5px;color:#3d4f63}
+  .tag{
+    display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;padding:2px 7px;border-radius:5px;
+    background:var(--accent-soft);color:#0a6d75;margin-left:6px;vertical-align:2px;
+  }
+
+  /* ---------- Code ---------- */
+  pre{
+    background:#0f2233;color:#dbe9f4;
+    border-radius:9px;padding:13px 15px;margin:10px 0 0;
+    font-family:Consolas,"Cascadia Mono",Menlo,monospace;
+    font-size:12px;line-height:1.5;overflow-x:auto;
+    break-inside:avoid;
+  }
+  pre .k{color:#7fd7dd}
+  code.inline{
+    background:var(--accent-soft);color:#0a6d75;
+    border-radius:4px;padding:1px 5px;
+    font-family:Consolas,Menlo,monospace;font-size:12.5px;
+  }
+
+  /* ---------- Table ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+  thead th{
+    text-align:left;background:var(--navy);color:#fff;
+    padding:9px 12px;font-size:12.5px;letter-spacing:.03em;
+    text-transform:uppercase;
+  }
+  thead th:first-child{border-radius:9px 0 0 0}
+  thead th:last-child{border-radius:0 9px 0 0}
+  tbody td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:#33455a}
+  tbody tr:nth-child(even){background:#f8fafc}
+  tbody tr:last-child td:first-child{border-radius:0 0 0 9px}
+  tbody tr:last-child td:last-child{border-radius:0 0 9px 0}
+  td.sym{font-family:Consolas,Menlo,monospace;font-size:12px;color:#7a3d3d;overflow-wrap:anywhere}
+
+  /* ---------- Stat strip ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px 16px;break-inside:avoid}
+  .stat b{display:block;font-size:20px;color:var(--navy);line-height:1.2}
+  .stat span{font-size:12px;color:var(--muted)}
+
+  /* ---------- Encadré ---------- */
+  .callout{
+    border-left:4px solid var(--accent);
+    background:var(--accent-soft);
+    border-radius:0 10px 10px 0;
+    padding:14px 18px;font-size:14px;color:#1d4a50;
+    break-inside:avoid;
+  }
+  .callout strong{color:#0a5f66}
+
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+
+  /* ---------- Pied ---------- */
+  footer{
+    margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--muted);
+    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  footer a{color:var(--accent);text-decoration:none}
+
+  /* ---------- Impression ---------- */
+  @page{size:A4;margin:13mm 13mm}
+  @media print{
+    body{background:#fff;font-size:12.5px}
+    .page{max-width:none;padding:0}
+    header.hero{border-radius:0;padding:22px 24px}
+    header.hero h1{font-size:24px}
+    section{margin-top:20px}
+    h2{font-size:16px}
+    .section-sub{margin-bottom:10px;font-size:12px}
+    .card{padding:14px 16px}
+    .card p,.card ul{font-size:12px}
+    .grid-2,.grid-3{gap:10px}
+    pre{font-size:9px;padding:9px 11px;white-space:pre-wrap;overflow-wrap:anywhere}
+    table{font-size:11.5px}
+    thead th,tbody td{padding:6px 9px}
+    .step{padding-bottom:12px}
+    .step h4{font-size:12.5px}
+    .step p{font-size:11.5px}
+    .callout{font-size:12px;padding:11px 14px}
+    .stats{gap:8px}
+    .stat b{font-size:16px}
+    footer{font-size:10.5px;margin-top:22px;break-inside:avoid}
+    a{color:inherit}
+    h2,h3,.card,.flow-node,.stat,.callout,pre,table,.step{break-inside:avoid}
+    h2,.section-sub{break-after:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <span class="eyebrow">Stage technique ESN · Synthèse</span>
+    <h1>Projet Kiosque Publicitaire</h1>
+    <p class="lead">
+      Déploiement d'un client d'affichage dynamique <strong>Xibo</strong> sur Raspberry Pi&nbsp;:
+      Chromium en plein écran, tunnel OpenVPN vers le CMS et démarrage automatique via systemd.
+      Retour sur la mise en œuvre, l'outillage DevOps et les compétences acquises chez Oken&nbsp;Consulting.
+    </p>
+    <div class="chips">
+      <span class="chip">Oken Consulting</span>
+      <span class="chip">Raspberry Pi OS Lite</span>
+      <span class="chip">Xibo CMS</span>
+      <span class="chip">OpenVPN</span>
+      <span class="chip">Chromium kiosque</span>
+      <span class="chip">systemd</span>
+      <span class="chip">Docker</span>
+    </div>
+  </header>
+
+  <!-- 1. Contexte -->
+  <section>
+    <h2><span class="num">1</span> Contexte &amp; objectif</h2>
+    <p class="section-sub">Pourquoi ce projet, et pour qui.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>L'entreprise</h3>
+        <p>
+          <strong>Oken Consulting</strong> est une ESN basée en Île-de-France, spécialisée dans la
+          modernisation d'infrastructures et le développement de produits numériques sur mesure
+          pour PME et Grands Comptes (ingénierie logicielle, Cloud &amp; DevOps, infogérance).
+        </p>
+      </div>
+      <div class="card">
+        <h3>La mission</h3>
+        <p>
+          Concevoir une <strong>borne publicitaire pilotée à distance</strong>&nbsp;: le Raspberry Pi
+          ne fait qu'afficher, le contenu vit sur le CMS Xibo, la connexion passe par un VPN pour
+          rester joignable hors du réseau local. Zéro intervention manuelle après redémarrage.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Architecture -->
+  <section>
+    <h2><span class="num">2</span> Architecture : trois maillons, un seul écran</h2>
+    <p class="section-sub">Le contenu est planifié côté serveur, transporté par le tunnel, rendu par le navigateur.</p>
+    <div class="flow">
+      <div class="flow-node">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg></div>
+        <strong>Serveur Xibo CMS</strong>
+        <span>192.168.200.38<br>planifie et pousse le contenu</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.2" r="1.2"/><path d="M12 16.4v1.8"/></svg></div>
+        <strong>Tunnel OpenVPN</strong>
+        <span>service <code class="inline">openvpn-client@xibo</code><br>authentifié par fichier</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><rect x="10" y="10" width="4" height="4" rx="0.6"/><path d="M9 6.5V4M12 6.5V4M15 6.5V4M9 20v-2.5M12 20v-2.5M15 20v-2.5M6.5 9H4M6.5 12H4M6.5 15H4M20 9h-2.5M20 12h-2.5M20 15h-2.5"/></svg></div>
+        <strong>Raspberry Pi</strong>
+        <span>Chromium kiosque<br>lancé par systemd</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg></div>
+        <strong>Écran</strong>
+        <span>plein écran<br>sans barre, sans interaction</span>
+      </div>
+    </div>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><b>kiosk-pi</b><span>Nom d'hôte de la borne</span></div>
+      <div class="stat"><b>aarch64</b><span>Debian / Raspberry Pi OS</span></div>
+      <div class="stat"><b>Wayland</b><span>Serveur d'affichage</span></div>
+      <div class="stat"><b>12190/UDP</b><span>Tunnel VPN pfSense</span></div>
+    </div>
+  </section>
+
+  <!-- 3. Mise en oeuvre -->
+  <section>
+    <h2><span class="num">3</span> Mise en œuvre : du tunnel VPN à l'écran allumé</h2>
+    <p class="section-sub">Les cinq problèmes rencontrés et leur résolution, dans l'ordre réel de la session.</p>
+    <div class="card">
+      <div class="timeline">
+        <div class="step">
+          <h4>Authentification OpenVPN <span class="tag">résolu</span></h4>
+          <p>La ligne <code class="inline">auth-user-pass</code> de <code class="inline">xibo.conf</code> ne pointait pas vers le bon fichier d'identifiants. Correction par <code class="inline">sed</code>, puis redémarrage du service.</p>
+        </div>
+        <div class="step">
+          <h4>Adresse du CMS <span class="tag">résolu</span></h4>
+          <p>Deux adresses ont circulé&nbsp;: <code class="inline">192.168.1.62</code> (réseau local) et <code class="inline">192.168.200.38</code>, la seule réellement joignable une fois le tunnel monté. C'est la seconde qui est retenue.</p>
+        </div>
+        <div class="step">
+          <h4>Chromium sous Wayland <span class="tag">résolu</span></h4>
+          <p>Lancé sans les bonnes variables d'environnement, Chromium ne trouvait pas de session graphique. Il faut exporter <code class="inline">XDG_RUNTIME_DIR</code> et <code class="inline">WAYLAND_DISPLAY</code> avant l'appel.</p>
+        </div>
+        <div class="step">
+          <h4>Transfert des fichiers vers le Pi <span class="tag">résolu</span></h4>
+          <p>Les commandes <code class="inline">scp</code> échouaient car exécutées <em>depuis</em> le Raspberry Pi au lieu de la machine source. Les scripts ont finalement été créés sur place avec <code class="inline">nano</code>.</p>
+        </div>
+        <div class="step">
+          <h4>Démarrage automatique <span class="tag">résolu</span></h4>
+          <p>Un service systemd dédié (<code class="inline">xibo-player-auto.service</code>) lance le script après le réseau et le VPN, avec redémarrage automatique en cas d'arrêt. Validé par un reboot complet.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Configuration finale -->
+  <section>
+    <h2><span class="num">4</span> Configuration finale : deux fichiers qui font tout</h2>
+    <p class="section-sub">Un script shell pour lancer Chromium proprement, une unité systemd pour le surveiller.</p>
+    <div class="grid-2 code-grid">
+      <div class="card">
+        <h3>/home/pi/lancer-xibo.sh</h3>
+<pre><span class="k">#!/bin/bash</span>
+# Attendre que le réseau soit monté par le VPN
+sleep 10
+
+# Lancer l'affichage en plein écran
+export XDG_RUNTIME_DIR=/run/user/1000
+export WAYLAND_DISPLAY=wayland-0
+
+chromium --ozone-platform=wayland \
+  --user-data-dir=/home/pi/.config/chromium-neuf \
+  --start-fullscreen http://192.168.200.38</pre>
+      </div>
+      <div class="card">
+        <h3>/etc/systemd/system/xibo-player-auto.service</h3>
+<pre>[Unit]
+Description=Lancement auto Xibo Client
+After=network-online.target openvpn-client@xibo.service
+
+[Service]
+User=pi
+ExecStart=/home/pi/lancer-xibo.sh
+Restart=always
+
+[Install]
+WantedBy=graphical.target</pre>
+        <p class="note">Activation&nbsp;: <code class="inline">chmod +x</code>, <code class="inline">daemon-reload</code>, <code class="inline">enable</code>, <code class="inline">start</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Contenu du dossier -->
+  <section>
+    <h2><span class="num">5</span> Contenu du dossier <code class="inline">xibo</code></h2>
+    <p class="section-sub">Les ressources rassemblées pour connecter et équiper les clients.</p>
+    <div class="grid-3">
+      <div class="card">
+        <h3>4 profils VPN</h3>
+        <ul>
+          <li>xibo1 — Android</li>
+          <li>xibo2 — Android</li>
+          <li>xibo2 — iOS / Connect</li>
+          <li>xibo2 — Viscosity</li>
+        </ul>
+        <p class="note">Serveur <strong>pfsense.oknup.local</strong> · <strong>212.83.144.255:12190/UDP</strong>.</p>
+      </div>
+      <div class="card">
+        <h3>Xibo for Android</h3>
+        <p>APK <strong>v4 R411</strong> (~4&nbsp;Mo) pour les écrans et boîtiers Android, en complément du client Raspberry Pi.</p>
+      </div>
+      <div class="card">
+        <h3>OpenVPN Connect</h3>
+        <p>Client officiel <strong>OpenVPN Connect</strong> (~20&nbsp;Mo) pour importer les profils <code class="inline">.ovpn</code> sur mobile et tablette.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Outils -->
+  <section>
+    <h2><span class="num">6</span> Outils &amp; stack technique</h2>
+    <p class="section-sub">Du poste de développement jusqu'à la borne en production.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Développer &amp; versionner</h3>
+        <ul>
+          <li><strong>VS Code</strong> — éditeur principal, extension Remote&nbsp;SSH pour coder directement sur le Pi.</li>
+          <li><strong>Git / GitHub</strong> — historique du code, dépôt central et GitHub Actions pour le CI/CD.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Conteneuriser &amp; déployer</h3>
+        <ul>
+          <li><strong>Docker Desktop</strong> — tester les conteneurs en local, comportement identique partout.</li>
+          <li><strong>Portainer</strong> — interface web de gestion des conteneurs sur le Pi.</li>
+          <li><strong>GitHub Actions</strong> — build de l'image et déploiement automatique sur la flotte.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Piloter le Raspberry Pi</h3>
+        <ul>
+          <li><strong>Raspberry Pi Imager</strong> — flasher Raspberry Pi OS Lite.</li>
+          <li><strong>SSH / PuTTY</strong> — administration en ligne de commande.</li>
+          <li><strong>FileZilla</strong> — transfert SFTP des fichiers.</li>
+          <li><strong>VNC Viewer</strong> — bureau à distance pour vérifier l'affichage.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Faire tourner la borne</h3>
+        <ul>
+          <li><strong>Xibo CMS</strong> — planification et diffusion du contenu.</li>
+          <li><strong>Chromium</strong> — rendu plein écran en mode kiosque.</li>
+          <li><strong>Unclutter</strong> — masque le curseur sur écran tactile.</li>
+          <li><strong>FullPageOS</strong> — OS kiosque alternatif démarrant sur Chromium.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Sécurité -->
+  <section>
+    <h2><span class="num">7</span> Sécurité, robustesse &amp; déploiement terrain</h2>
+    <p class="section-sub">Un affichage continu 24h/24, y compris en environnement contraint.</p>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Système durci</h3>
+        <ul>
+          <li>Raspberry Pi OS <strong>Lite</strong>, sans bureau inutile.</li>
+          <li><strong>Overlay FS</strong> en lecture seule&nbsp;: résiste aux coupures de courant.</li>
+          <li>Boîtier <strong>passif métallique</strong> pour la dissipation thermique.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Accès distant</h3>
+        <ul>
+          <li>SSH par <strong>clés ed25519</strong>, dossier <code class="inline">~/.ssh</code> en 700.</li>
+          <li>VNC et supervision pour le contrôle visuel.</li>
+          <li>Portainer pour la gestion centralisée des conteneurs.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Zones isolées</h3>
+        <ul>
+          <li><strong>HAT 4G/5G</strong>&nbsp;: connectivité cellulaire autonome.</li>
+          <li><strong>HAT UPS</strong>&nbsp;: micro-coupures et extinction propre.</li>
+          <li>Objectif d'<strong>uptime 99,9&nbsp;%</strong> via watchdog et supervision.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Dépannage -->
+  <section>
+    <h2><span class="num">8</span> Dépannage courant</h2>
+    <p class="section-sub">Symptômes rencontrés et leur signification réelle.</p>
+    <table>
+      <thead>
+        <tr><th style="width:30%">Symptôme</th><th style="width:36%">Cause</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="sym">read UDPv4 [EHOSTUNREACH]</td>
+          <td>Le serveur VPN n'est pas joignable depuis le réseau actuel (routage ou pare-feu).</td>
+          <td>Vérifier la connectivité réseau du Pi avant d'incriminer OpenVPN.</td>
+        </tr>
+        <tr>
+          <td class="sym">Fontconfig error</td>
+          <td>Chromium ne trouve pas de configuration de polices système.</td>
+          <td>Ignorer, ou installer <code class="inline">fontconfig</code> si des glyphes manquent.</td>
+        </tr>
+        <tr>
+          <td class="sym">DEPRECATED_ENDPOINT</td>
+          <td>Échec du service de notifications push (GCM), inutilisé en kiosque.</td>
+          <td>Ignorer sans risque.</td>
+        </tr>
+        <tr>
+          <td class="sym">scp: stat local: No such file…</td>
+          <td>La commande <code class="inline">scp</code> était lancée depuis le Pi, et non depuis la machine source.</td>
+          <td>Lancer <code class="inline">scp</code> depuis la machine qui possède les fichiers.</td>
+        </tr>
+        <tr>
+          <td>Chromium ne s'affiche pas</td>
+          <td><code class="inline">XDG_RUNTIME_DIR</code> et <code class="inline">WAYLAND_DISPLAY</code> non définis (ex. service systemd).</td>
+          <td>Les exporter explicitement dans le script de démarrage.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 9. Bilan -->
+  <section>
+    <h2><span class="num">9</span> Bilan &amp; compétences</h2>
+    <p class="section-sub">Ce que le projet démontre, au-delà de l'affichage publicitaire.</p>
+    <div class="callout">
+      <strong>Un pipeline DevOps complet et reproductible à grande échelle.</strong>
+      Le projet ne se limite pas à un écran&nbsp;: il couvre le versioning, la conteneurisation, le
+      déploiement automatisé et la supervision d'un parc de bornes. Les compétences mobilisées —
+      Linux, Docker, Git, SSH, Portainer, OpenVPN, systemd — sont précisément celles qu'Oken Consulting
+      met en œuvre pour ses clients PME et Grands Comptes.
+    </div>
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><b>Linux</b><span>OS Lite, systemd, durcissement</span></div>
+      <div class="stat"><b>Réseau</b><span>OpenVPN, routage, SSH</span></div>
+      <div class="stat"><b>DevOps</b><span>Git, Docker, CI/CD</span></div>
+      <div class="stat"><b>Affichage</b><span>Xibo CMS, Chromium kiosque</span></div>
+    </div>
+    <p class="note">
+      À noter&nbsp;: le volet CI/CD GitHub Actions est pris en charge par l'équipe et constitue la
+      suite logique du projet&nbsp;; l'intégration Xibo sur Raspberry Pi en est la partie opérationnelle réalisée.
+    </p>
+  </section>
+
+  <footer>
+    <span>Synthèse — Projet Kiosque Publicitaire · Oken Consulting · Stage technique ESN 2026</span>
+    <span>
+      Sources&nbsp;:
+      <a href="https://noahsantosdacruz-source.github.io/portfolio_entreprise/Kiosk_stage/xibo_kiosk.html">Déploiement Xibo</a> ·
+      <a href="https://noahsantosdacruz-source.github.io/portfolio_entreprise/Kiosk_stage/Kiosk_stage_fonctionnement.html">Outils</a> ·
+      <a href="https://noahsantosdacruz-source.github.io/portfolio_entreprise/Kiosk_stage/STAGE_OKEN_CONSULTING_final-6.pdf">Rapport de stage</a> ·
+      dossier local <code class="inline">xibo</code>
+    </span>
+  </footer>
+
+</div>
+</body>
+</html>

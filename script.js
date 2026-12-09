@@ -36,6 +36,7 @@
       {id:35, title:"KIOSK", tags:["KIOSK"], short:"Listage des tâches", image:"PHOTO/github.png", details:"Voici mes passions", src:"Kiosk_stage/STAGE KIOSQUE.md"},
       {id:36, title:"KIOSK", tags:["KIOSK"], short:"xibo", image:"PHOTO/f1f4ad0f-8645-4375-a153-1a9d7e1c8259.avif", details:"Voici mes passions", src:"Kiosk_stage/xibo_kiosk.html"},
       {id:37, title:"Yardsearch", tags:["Projets"], short:"en cours...", image:"YARDsearch_files/YARDSEARCH_logo.png", details:"En cours de développement", src:"YARDsearch_files/yardsearch.html"},
+      {id:38, title:"Résumé Kiosque", tags:["Kiosk","Résumé"], short:"Synthèse du projet kiosque publicitaire (web + PDF)", image:"Resume_Kiosque/preview.png", details:"<p>Résumé du projet kiosque publicitaire : architecture Xibo, tunnel OpenVPN, Raspberry Pi, Chromium en mode kiosque et démarrage automatique via systemd.</p><p><a href='Resume_Kiosque/resume_kiosque.html' target='_blank' style='color:#00f3ff;'>Lire la version web</a> &nbsp;·&nbsp; <a href='Resume_Kiosque/resume_kiosque.pdf' target='_blank' style='color:#c97200;'>Télécharger le PDF</a></p>", src:"Resume_Kiosque/resume_kiosque.html"},
       
     ];
 
